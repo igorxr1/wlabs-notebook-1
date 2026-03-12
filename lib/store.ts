@@ -1,15 +1,15 @@
 import { create } from "zustand";
 import { v4 as uuid } from "uuid";
 import type {
-  AppState,
-  BinaryFiles,
-  OrderedExcalidrawElement,
+  ExcalidrawProps,
 } from "@excalidraw/excalidraw/types";
 
+type ExcalidrawOnChange = NonNullable<ExcalidrawProps["onChange"]>;
+
 export type ExcalidrawPageData = {
-  elements: readonly OrderedExcalidrawElement[];
-  appState: AppState;
-  files: BinaryFiles;
+  elements: Parameters<ExcalidrawOnChange>[0];
+  appState: Parameters<ExcalidrawOnChange>[1];
+  files: Parameters<ExcalidrawOnChange>[2];
 };
 
 export type TreeNode = {
@@ -93,7 +93,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     set((s) => {
       const node: TreeNode = {
         id,
-        name: name.endsWith(".excalidraw") ? name : `${name}.excalidraw`,
+        name,
         type: "file",
         parentId,
         children: [],
@@ -154,12 +154,8 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     set((s) => {
       const node = s.nodes[id];
       if (!node) return s;
-      const finalName =
-        node.type === "file" && !name.endsWith(".excalidraw")
-          ? `${name}.excalidraw`
-          : name;
       return {
-        nodes: { ...s.nodes, [id]: { ...node, name: finalName } },
+        nodes: { ...s.nodes, [id]: { ...node, name } },
       };
     });
   },
